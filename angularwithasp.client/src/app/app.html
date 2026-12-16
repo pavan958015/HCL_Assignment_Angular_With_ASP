@@ -1,0 +1,31 @@
+<app-hello></app-hello>
+
+<main class="weather-forecast">
+    <h1 id="tableLabel">Weather forecast</h1>
+    <p class="description">This component demonstrates fetching data from the server.</p>
+
+    <p *ngIf="forecasts === null && !errorMessage" class="status" role="status">
+        Loading weather forecast...
+    </p>
+    <p *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+    <p *ngIf="forecasts?.length === 0" class="status">No weather forecasts are available.</p>
+
+    <table *ngIf="forecasts && forecasts.length > 0" aria-labelledby="tableLabel">
+        <thead>
+            <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Temp. (C)</th>
+                <th scope="col">Temp. (F)</th>
+                <th scope="col">Summary</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let forecast of forecasts">
+                <td>{{ forecast.date }}</td>
+                <td>{{ forecast.temperatureC }}</td>
+                <td>{{ forecast.temperatureF }}</td>
+                <td>{{ forecast.summary }}</td>
+            </tr>
+        </tbody>
+    </table>
+</main>

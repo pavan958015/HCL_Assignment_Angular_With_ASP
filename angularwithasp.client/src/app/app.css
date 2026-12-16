@@ -1,0 +1,48 @@
+:host {
+    display: block;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 2rem;
+    text-align: center;
+}
+
+.weather-forecast {
+    overflow-x: auto;
+}
+
+h1 {
+    margin: 0 0 0.75rem;
+}
+
+.description {
+    margin: 0 0 1.5rem;
+}
+
+table {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.65rem 1rem;
+    text-align: center;
+}
+
+thead {
+    border-bottom: 2px solid #444;
+}
+
+tbody tr:nth-child(even) {
+    background: #f3f5f7;
+}
+
+.status {
+    color: #555;
+}
+
+.error {
+    color: #b42318;
+}
