@@ -1,4 +1,26 @@
-<section class="hello-card">
-  <h2>{{ title }}</h2>
-  <p>{{ message }}</p>
+<section class="hero-banner">
+  <div class="hero-text">
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-pill">
+      <div class="stat-label">
+        <span>API {{ apiConnected ? 'Connected' : 'Offline' }}</span>
+        <span class="status-dot" [class.offline]="!apiConnected"></span>
+      </div>
+      <div class="stat-value">ASP.NET Core</div>
+    </div>
+
+    <div class="stat-pill">
+      <div class="stat-label">Weather</div>
+      <div class="stat-value">{{ forecastCount }}-Day Forecast</div>
+    </div>
+
+    <div class="stat-pill">
+      <div class="stat-label">Menu</div>
+      <div class="stat-value">{{ pizzaCount }} {{ pizzaCount === 1 ? 'Pizza' : 'Pizzas' }} Managed</div>
+    </div>
+  </div>
 </section>

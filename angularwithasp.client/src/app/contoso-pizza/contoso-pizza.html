@@ -1,46 +1,160 @@
-<section class="contoso-pizza">
-  <h2 id="pizzaTableLabel">Contoso Pizza</h2>
-  <p class="description">Manage pizzas from the ContosoPizza ASP.NET Core API.</p>
+<section class="dashboard-card contoso-pizza">
+  <div class="card-header">
+    <div>
+      <h2 id="pizzaTableLabel">Contoso Pizza</h2>
+      <p class="description">Manage pizzas from the ContosoPizza ASP.NET Core API.</p>
+    </div>
+    <span class="items-badge">{{ totalCount }} {{ totalCount === 1 ? 'Item' : 'Items' }}</span>
+  </div>
+
+  <div class="filter-tabs" role="tablist" aria-label="Pizza category filter">
+    <button
+      type="button"
+      class="filter-tab"
+      [class.active]="activeFilter === 'all'"
+      (click)="activeFilter = 'all'"
+    >
+      All ({{ totalCount }})
+    </button>
+    <button
+      type="button"
+      class="filter-tab"
+      [class.active]="activeFilter === 'gluten-free'"
+      (click)="activeFilter = 'gluten-free'"
+    >
+      Gluten-Free ({{ glutenFreeCount }})
+    </button>
+    <button
+      type="button"
+      class="filter-tab"
+      [class.active]="activeFilter === 'regular'"
+      (click)="activeFilter = 'regular'"
+    >
+      Regular ({{ regularCount }})
+    </button>
+  </div>
 
   <form class="pizza-form" (ngSubmit)="addPizza()">
-    <input
-      type="text"
-      name="pizzaName"
-      [(ngModel)]="newPizzaName"
-      placeholder="Pizza name (e.g. Margherita)"
-      required
-    />
-    <label class="checkbox-label">
+    <div class="input-wrap">
+      <span class="input-icon" aria-hidden="true">🔍</span>
+      <input
+        type="text"
+        name="pizzaName"
+        [(ngModel)]="newPizzaName"
+        placeholder="Pizza name (e.g. Margherita)"
+        aria-label="New pizza name"
+        required
+      />
+      <button
+        *ngIf="newPizzaName"
+        type="button"
+        class="clear-btn"
+        aria-label="Clear pizza name"
+        (click)="clearInput()"
+      >
+        ×
+      </button>
+    </div>
+
+    <label class="toggle-control">
       <input type="checkbox" name="isGlutenFree" [(ngModel)]="newPizzaGlutenFree" />
-      Gluten Free
+      <span class="toggle-label">Gluten Free</span>
+      <span class="toggle-track" [class.checked]="newPizzaGlutenFree">
+        <span class="toggle-thumb"></span>
+      </span>
     </label>
-    <button type="submit" [disabled]="isSubmitting || !newPizzaName.trim()">Add Pizza</button>
+
+    <button type="submit" class="primary-btn" [disabled]="isSubmitting || !newPizzaName.trim()">
+      + Add Pizza
+    </button>
   </form>
 
   <p *ngIf="pizzas === null && !errorMessage" class="status" role="status">
     Loading pizzas...
   </p>
   <p *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-  <p *ngIf="pizzas?.length === 0" class="status">No pizzas available.</p>
+  <p *ngIf="pizzas && filteredPizzas.length === 0" class="status">
+    No pizzas found for this filter.
+  </p>
 
-  <table *ngIf="pizzas && pizzas.length > 0" aria-labelledby="pizzaTableLabel">
-    <thead>
-      <tr>
-        <th scope="col">ID</th>
-        <th scope="col">Name</th>
-        <th scope="col">Gluten Free</th>
-        <th scope="col">Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let pizza of pizzas">
-        <td>{{ pizza.id }}</td>
-        <td>{{ pizza.name }}</td>
-        <td>{{ pizza.isGlutenFree ? 'Yes' : 'No' }}</td>
-        <td>
-          <button type="button" class="delete-btn" (click)="deletePizza(pizza.id)">Delete</button>
-        </td>
-      </tr>
-    </tbody>
-  </table>
+  <div class="table-wrap" *ngIf="filteredPizzas.length > 0">
+    <table aria-labelledby="pizzaTableLabel">
+      <thead>
+        <tr>
+          <th scope="col">ID</th>
+          <th scope="col">Name</th>
+          <th scope="col">Gluten Free</th>
+          <th scope="col" class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pizza of filteredPizzas">
+          <td class="id-cell">{{ pizza.id }}</td>
+
+          <td>
+            <ng-container *ngIf="editingId !== pizza.id; else editNameTpl">
+              <span class="pizza-name">{{ pizza.name }}</span>
+              <span class="tag-badge" [class.veggie]="pizza.isGlutenFree">
+                {{ pizza.isGlutenFree ? '🌱 Gluten-Free' : 'Popular' }}
+              </span>
+            </ng-container>
+            <ng-template #editNameTpl>
+              <input
+                type="text"
+                class="inline-input"
+                [(ngModel)]="editName"
+                name="editName{{ pizza.id }}"
+                aria-label="Edit pizza name"
+              />
+            </ng-template>
+          </td>
+
+          <td>
+            <ng-container *ngIf="editingId !== pizza.id; else editGfTpl">
+              <span class="gf-pill" [class.yes]="pizza.isGlutenFree">
+                {{ pizza.isGlutenFree ? '✓ Yes' : 'No' }}
+              </span>
+            </ng-container>
+            <ng-template #editGfTpl>
+              <label class="inline-gf">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="editGlutenFree"
+                  name="editGf{{ pizza.id }}"
+                />
+                <span>{{ editGlutenFree ? 'Yes' : 'No' }}</span>
+              </label>
+            </ng-template>
+          </td>
+
+          <td class="actions-cell">
+            <ng-container *ngIf="editingId !== pizza.id; else editActionsTpl">
+              <button type="button" class="action-btn edit-btn" (click)="startEdit(pizza)">
+                ✏️ Edit
+              </button>
+              <button type="button" class="action-btn delete-btn" (click)="deletePizza(pizza)">
+                🗑️ Delete
+              </button>
+            </ng-container>
+            <ng-template #editActionsTpl>
+              <button type="button" class="action-btn save-btn" (click)="saveEdit(pizza.id)">
+                Save
+              </button>
+              <button type="button" class="action-btn cancel-btn" (click)="cancelEdit()">
+                Cancel
+              </button>
+            </ng-template>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="toast" *ngIf="toastMessage" role="status">
+    <span class="toast-check">✓</span>
+    <span>{{ toastMessage }}</span>
+    <button *ngIf="lastDeletedPizza" type="button" class="undo-btn" (click)="undoDelete()">
+      &middot; Undo
+    </button>
+  </div>
 </section>
