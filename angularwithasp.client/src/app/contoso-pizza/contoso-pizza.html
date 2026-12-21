@@ -1,0 +1,46 @@
+<section class="contoso-pizza">
+  <h2 id="pizzaTableLabel">Contoso Pizza</h2>
+  <p class="description">Manage pizzas from the ContosoPizza ASP.NET Core API.</p>
+
+  <form class="pizza-form" (ngSubmit)="addPizza()">
+    <input
+      type="text"
+      name="pizzaName"
+      [(ngModel)]="newPizzaName"
+      placeholder="Pizza name (e.g. Margherita)"
+      required
+    />
+    <label class="checkbox-label">
+      <input type="checkbox" name="isGlutenFree" [(ngModel)]="newPizzaGlutenFree" />
+      Gluten Free
+    </label>
+    <button type="submit" [disabled]="isSubmitting || !newPizzaName.trim()">Add Pizza</button>
+  </form>
+
+  <p *ngIf="pizzas === null && !errorMessage" class="status" role="status">
+    Loading pizzas...
+  </p>
+  <p *ngIf="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="pizzas?.length === 0" class="status">No pizzas available.</p>
+
+  <table *ngIf="pizzas && pizzas.length > 0" aria-labelledby="pizzaTableLabel">
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Name</th>
+        <th scope="col">Gluten Free</th>
+        <th scope="col">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let pizza of pizzas">
+        <td>{{ pizza.id }}</td>
+        <td>{{ pizza.name }}</td>
+        <td>{{ pizza.isGlutenFree ? 'Yes' : 'No' }}</td>
+        <td>
+          <button type="button" class="delete-btn" (click)="deletePizza(pizza.id)">Delete</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>
