@@ -1,37 +1,45 @@
-using System.Collections.Concurrent;
+using AngularWithASP.Server.Data;
 using AngularWithASP.Server.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace AngularWithASP.Server.Services;
 
 public class PizzaService
 {
-    private readonly ConcurrentDictionary<int, Pizza> _pizzas = new(new[]
+    private readonly AppDbContext _context;
+
+    public PizzaService(AppDbContext context)
     {
-        new KeyValuePair<int, Pizza>(1, new Pizza { Id = 1, Name = "Classic Italian", IsGlutenFree = false }),
-        new KeyValuePair<int, Pizza>(2, new Pizza { Id = 2, Name = "Veggie", IsGlutenFree = true })
-    });
-    private int _nextId = 2;
+        _context = context;
+    }
 
-    public IEnumerable<Pizza> GetAll() => _pizzas.Values.OrderBy(pizza => pizza.Id).ToArray();
+    public IEnumerable<Pizza> GetAll() =>
+        _context.Pizzas.AsNoTracking().OrderBy(p => p.Id).ToList();
 
-    public Pizza? Get(int id) => _pizzas.GetValueOrDefault(id);
+    public Pizza? Get(int id) => _context.Pizzas.Find(id);
 
     public void Add(Pizza pizza)
     {
-        pizza.Id = Interlocked.Increment(ref _nextId);
-        _pizzas[pizza.Id] = pizza;
+        _context.Pizzas.Add(pizza);
+        _context.SaveChanges();
     }
 
-    public bool Delete(int id) => _pizzas.TryRemove(id, out _);
+    public bool Delete(int id)
+    {
+        var pizza = _context.Pizzas.Find(id);
+        if (pizza is null) return false;
+
+        _context.Pizzas.Remove(pizza);
+        _context.SaveChanges();
+        return true;
+    }
 
     public bool Update(Pizza pizza)
     {
-        while (_pizzas.TryGetValue(pizza.Id, out var existingPizza))
-        {
-            if (_pizzas.TryUpdate(pizza.Id, pizza, existingPizza))
-                return true;
-        }
+        if (!_context.Pizzas.Any(p => p.Id == pizza.Id)) return false;
 
-        return false;
+        _context.Pizzas.Update(pizza);
+        _context.SaveChanges();
+        return true;
     }
 }
